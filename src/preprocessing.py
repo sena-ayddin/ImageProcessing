@@ -1,9 +1,13 @@
 import cv2
+import numpy as np
 
+def apply_clahe(gray_bgr: np.ndarray, **kwargs) -> np.ndarray:
+    gray = cv2.cvtColor(gray_bgr, cv2.COLOR_BGR2GRAY)
+    p10, p90 = np.percentile(gray, [10, 90])
+    
+    if (p90 - p10) >= 85.0 and np.mean(gray) >= 75.0:
+        return gray_bgr
 
-def apply_clahe(img_bgr, clip_limit=2.0, tile_size=8):
-    """Kontrastı artırır (sadece L kanalında), renk bilgisine dokunmaz."""
-    lab = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2LAB)
-    clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=(tile_size, tile_size))
-    lab[:, :, 0] = clahe.apply(lab[:, :, 0])
-    return cv2.cvtColor(lab, cv2.COLOR_LAB2BGR)
+    clahe = cv2.createCLAHE(clipLimit=1.3, tileGridSize=(8, 8))
+    enhanced = clahe.apply(gray)
+    return cv2.cvtColor(enhanced, cv2.COLOR_GRAY2BGR)
