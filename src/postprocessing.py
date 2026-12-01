@@ -20,8 +20,32 @@ def adjust_saturation(img_bgr, factor=1.3):
     return cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2BGR)
 
 
-def refine(img_bgr, saturation=1.0):
-    out = guided_smooth_color(img_bgr)
-    if saturation != 1.0:
-        out = adjust_saturation(out, saturation)
-    return out
+def refine(
+    bgr: np.ndarray,
+    saturation: float = 1.22,
+    chroma_thresh: float = 14.0,
+    **kwargs,
+) -> np.ndarray:
+    lab = cv2.cvtColor(bgr, cv2.COLOR_BGR2LAB).astype(np.float32)
+    L_f = lab[:, :, 0]
+    a = lab[:, :, 1] - 128.0
+    b = lab[:, :, 2] - 128.0
+
+    chroma = np.hypot(a, b)
+    chroma_gate = 1.0 / (1.0 + np.exp(-(chroma - chroma_thresh) / 2.5))
+
+    L_norm = L_f / 255.0
+    lum_weight = 4.0 * L_norm * (1.0 - L_norm)
+
+    low_gain = 0.68 + 0.14 * lum_weight
+    gain = low_gain + (saturation - 0.82) * chroma_gate * lum_weight
+
+    L_u8 = lab[:, :, 0].astype(np.uint8)
+    a_u8 = np.clip(a * gain + 128.0, 0, 255).astype(np.uint8)
+    b_u8 = np.clip(b * gain + 128.0, 0, 255).astype(np.uint8)
+
+    if hasattr(cv2, "ximgproc"):
+        a_u8 = cv2.ximgproc.guidedFilter(L_u8, a_u8, radius=6, eps=64)
+        b_u8 = cv2.ximgproc.guidedFilter(L_u8, b_u8, radius=6, eps=64)
+
+    return cv2.cvtColor(cv2.merge([L_u8, a_u8, b_u8]), cv2.COLOR_LAB2BGR)

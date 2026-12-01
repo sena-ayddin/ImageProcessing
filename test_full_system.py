@@ -10,7 +10,7 @@ from src.pipeline import run_pipeline
 IMG_DIR = Path("data/raw/val_256")
 SPLIT_FILE = Path("data/splits/test.txt")
 OUTPUT_DIR = Path("data/output")
-NUM_TEST_IMAGES = 50  # Set to None to evaluate all 1,000 test images
+NUM_TEST_IMAGES = 50
 
 VARIANTS = [
     ("1. Model Only (Raw)", False, False),

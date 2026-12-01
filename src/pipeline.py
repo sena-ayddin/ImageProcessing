@@ -1,8 +1,9 @@
 import os
+
 import cv2
 import numpy as np
 
-from src import preprocessing, postprocessing
+from src import postprocessing, preprocessing
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FINETUNED_WEIGHTS = os.path.join(ROOT, "models", "eccv16_finetuned.pt")
@@ -37,36 +38,64 @@ def read_image(path):
         return None
 
 
-def keep_original_L(orig_bgr, out_bgr):
-    """Çıktının renklerini (ab) alır, parlaklığı (L) orijinalden geri koyar."""
-    lab_o = cv2.cvtColor(orig_bgr.astype(np.float32) / 255.0, cv2.COLOR_BGR2Lab)
-    lab_c = cv2.cvtColor(out_bgr.astype(np.float32) / 255.0, cv2.COLOR_BGR2Lab)
-    lab_c[:, :, 0] = lab_o[:, :, 0]
-    res = cv2.cvtColor(lab_c, cv2.COLOR_Lab2BGR)
-    return (np.clip(res, 0, 1) * 255).astype(np.uint8)
+def load_image(path):
+    """read_image ile aynı, ama okunamazsa hata fırlatır (compare.py kullanıyor)."""
+    img = read_image(path)
+    if img is None:
+        raise ValueError(f"Görüntü okunamadı: {path}")
+    return img
 
 
-def process(img_bgr, model="finetuned", use_pre=False, use_post=False, saturation=1.0):
-    """BGR uint8 alır, renklendirilmiş BGR uint8 döndürür (arayüz de bunu kullanır)."""
+def _to_bgr3(img):
+    if img.ndim == 2:
+        return cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+    return img
+
+
+def _to_gray_bgr(img):
+    gray = cv2.cvtColor(_to_bgr3(img), cv2.COLOR_BGR2GRAY)
+    return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+
+
+def process(img_bgr, model="finetuned", use_pre=False, use_post=False, saturation=1.22):
+    """BGR uint8 alır (renkli veya gri), renklendirilmiş BGR uint8 döndürür.
+    Arayüz ve run_pipeline bunu kullanır.
+
+    - Model her zaman gri versiyonu görür.
+    - Pre veya post açıksa: çıktının a/b kanalları alınır, L kanalı girdi görüntüsünden geri konur.
+    - Post: renk kapısı + guided filter (postprocessing.refine).
+    """
     colorize = get_colorize(model)
-    inp = preprocessing.apply_clahe(img_bgr) if use_pre else img_bgr
-    out = colorize(inp)
-    if use_pre:
-        out = keep_original_L(img_bgr, out)
+    orig_bgr = _to_bgr3(img_bgr)
+    gray_bgr = _to_gray_bgr(orig_bgr)
+
+    if not use_pre and not use_post:
+        return colorize(gray_bgr)
+
+    inp_bgr = preprocessing.apply_clahe(gray_bgr) if use_pre else gray_bgr
+    pred_bgr = colorize(inp_bgr)
+
+    orig_lab = cv2.cvtColor(orig_bgr, cv2.COLOR_BGR2LAB)
+    pred_lab = cv2.cvtColor(pred_bgr, cv2.COLOR_BGR2LAB)
+    out_bgr = cv2.cvtColor(
+        cv2.merge([orig_lab[:, :, 0], pred_lab[:, :, 1], pred_lab[:, :, 2]]),
+        cv2.COLOR_LAB2BGR,
+    )
+
     if use_post:
-        out = postprocessing.refine(out, saturation)
-    return out
+        out_bgr = postprocessing.refine(out_bgr, saturation=saturation)
+
+    return out_bgr
 
 
 def run_pipeline(image_path, use_pre=False, use_post=False, model="finetuned"):
-    img = read_image(image_path)
-    if img is None:
-        raise ValueError(f"Görüntü okunamadı: {image_path}")
+    img = load_image(str(image_path))
     return process(img, model, use_pre, use_post)
 
 
 if __name__ == "__main__":
     import sys
+
     path = sys.argv[1]
     model = sys.argv[2] if len(sys.argv) > 2 else "finetuned"
     cv2.imwrite(f"samples/{model}_raw.jpg", run_pipeline(path, use_post=False, model=model))
