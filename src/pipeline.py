@@ -46,7 +46,7 @@ def keep_original_L(orig_bgr, out_bgr):
     return (np.clip(res, 0, 1) * 255).astype(np.uint8)
 
 
-def process(img_bgr, model="finetuned", use_pre=False, use_post=True, saturation=1.0):
+def process(img_bgr, model="finetuned", use_pre=False, use_post=False, saturation=1.0):
     """BGR uint8 alır, renklendirilmiş BGR uint8 döndürür (arayüz de bunu kullanır)."""
     colorize = get_colorize(model)
     inp = preprocessing.apply_clahe(img_bgr) if use_pre else img_bgr
@@ -58,7 +58,7 @@ def process(img_bgr, model="finetuned", use_pre=False, use_post=True, saturation
     return out
 
 
-def run_pipeline(image_path, use_pre=False, use_post=True, model="finetuned"):
+def run_pipeline(image_path, use_pre=False, use_post=False, model="finetuned"):
     img = read_image(image_path)
     if img is None:
         raise ValueError(f"Görüntü okunamadı: {image_path}")

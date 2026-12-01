@@ -2,7 +2,8 @@ import cv2
 import numpy as np
 
 
-def guided_smooth_color(img_bgr, radius=8, eps=100):
+
+def guided_smooth_color(img_bgr, radius=8, eps=25):
     """Renk kanallarını (a, b) parlaklığı (L) rehber alarak yumuşatır.
     Renk taşmalarını azaltır, kenarları korur."""
     lab = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2LAB)

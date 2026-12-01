@@ -47,7 +47,7 @@ class App:
 
         self.use_pre = tk.BooleanVar(value=False)
         tk.Checkbutton(top, text="Pre-processing", variable=self.use_pre).pack(side="left", padx=4)
-        self.use_post = tk.BooleanVar(value=True)
+        self.use_post = tk.BooleanVar(value=False)
         tk.Checkbutton(top, text="Post-processing", variable=self.use_post).pack(side="left", padx=4)
 
         self.btn_color = tk.Button(top, text="Renklendir", command=self.run, state="disabled")
