@@ -1,0 +1,9 @@
+Model,Varyant,MAE_RGB,MSE_RGB,MAE_lab_ab,SSIM
+opencv,ham,15.4575,582.8530,10.6112,0.9307
+opencv,pre,15.4285,582.1325,10.6862,0.9270
+opencv,post,16.6113,689.8109,11.1643,0.9229
+opencv,pre+post,16.6821,692.4118,11.2354,0.9221
+finetuned,ham,11.7448,365.0241,8.0462,0.9506
+finetuned,pre,11.7379,364.9916,8.1090,0.9477
+finetuned,post,12.0714,390.4515,8.2331,0.9482
+finetuned,pre+post,12.1257,391.4259,8.2800,0.9477

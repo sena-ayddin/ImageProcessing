@@ -1,5 +1,6 @@
 import glob
 import os
+import sys
 
 import cv2
 import numpy as np
@@ -9,8 +10,8 @@ from models.colorizers import eccv16
 from models.opencv_baseline import colorize as colorize_opencv
 from src.pipeline import read_image
 
-SRC = "data/test_30"
-OUT = "samples/visual"
+SRC = sys.argv[1] if len(sys.argv) > 1 else "data/test_30"
+OUT = f"samples/visual_{os.path.basename(SRC.rstrip('/'))}"
 MAX_SIDE = 1024
 PANEL_H = 300
 
