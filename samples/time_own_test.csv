@@ -1,0 +1,9 @@
+model,variant,n_images,mean_s,median_s,max_s
+finetuned,plain,66,0.515,0.514,0.566
+finetuned,pre,66,0.545,0.543,0.707
+finetuned,post,66,0.663,0.651,0.798
+finetuned,pre+post,66,0.654,0.655,0.691
+opencv,plain,66,0.346,0.344,0.435
+opencv,pre,66,0.359,0.356,0.453
+opencv,post,66,0.521,0.512,0.668
+opencv,pre+post,66,0.484,0.474,0.617
