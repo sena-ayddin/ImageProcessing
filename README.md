@@ -38,16 +38,19 @@ On macOS/Linux, activate with `source venv/bin/activate`.
 
 ### Model files
 
-Model weights are large and are not stored in git (see `.gitignore`).
+Model weights are large and are not stored in git (see `.gitignore`). Download them from the [shared Drive folder](https://drive.google.com/drive/folders/1J4dLJ288L4I_x9Qkk-zhlST2fnsuOVS0?usp=sharing) and put all three files in the `models/` folder:
 
-| File | Put it in | Used by |
-| --- | --- | --- |
-| `eccv16_finetuned.pt` (about 123 MB) | `models/` | Fine-tuned model |
-| TODO: Caffe files for the OpenCV baseline (prototxt, caffemodel, `pts_in_hull.npy`) | TODO: folder | OpenCV baseline |
+| File | Used by |
+| --- | --- |
+| `eccv16_finetuned.pt` (about 123 MB) | Fine-tuned model |
+| `colorization_release_v2.caffemodel` | OpenCV baseline |
+| `colorization_deploy_v2.prototxt` | OpenCV baseline |
 
-TODO: download link for the weights.
+`pts_in_hull.npy` is already in the repository. If `eccv16_finetuned.pt` is missing, the code falls back to the pretrained ECCV16 weights and the interface shows a warning.
 
-If `eccv16_finetuned.pt` is missing, the code falls back to the pretrained ECCV16 weights and the interface shows a warning.
+### Google Colab
+
+Open `notebooks/COM0418_Colorization_Notebook.ipynb` in Google Colab, check that `https://drive.google.com/drive/folders/1J4dLJ288L4I_x9Qkk-zhlST2fnsuOVS0?usp=sharing` points to the shared Drive folder above, and use Runtime -> Run all. The notebook clones this repository, downloads the model files, and runs the pipeline and all experiments. Use `QUICK_RUN = True` for a fast 12-image check.
 
 ## Usage
 
@@ -103,6 +106,7 @@ evaluation/   metric functions (MAE, MSE, SSIM)
 models/       colorization networks and OpenCV baseline wrapper; weights go here
 notebooks/    training notebooks
 samples/      result tables (CSV) and comparison images
+notebooks/    Google Colab notebook
 src/          pipeline, pre/post-processing, evaluation and test scripts
 ui/           Tkinter interface
 ```
